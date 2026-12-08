@@ -47,11 +47,8 @@ x-anchors:
   
   deploy-to-notprod-k8s: &deploy-to-notprod-k8s
     - source new_iam_secret.sh
-    - kd --delete --file kube/deployment.yml
-    - kd -f kube/pvc.yml \
-         -f kube/secret.yml \
-         -f kube/networkpolicy-notprod.yml \
-         -f kube/deployment.yml
+    - kd --delete --file kube/deployment.yml 
+    - kd -f kube/pvc.yml -f kube/secret.yml -f kube/networkpolicy-notprod.yml -f kube/deployment.yml
 steps:
 - name: build
   pull: if-not-exists
