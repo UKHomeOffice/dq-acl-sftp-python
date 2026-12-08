@@ -44,7 +44,14 @@ x-anchors:
     - source new_iam_secret.sh
     - kd --delete --file kube/deployment.yml
     - kd -f kube/pvc.yml -f kube/secret.yml -f kube/deployment.yml
-
+  
+  deploy-to-notprod-k8s: &deploy-to-notprod-k8s
+    - source new_iam_secret.sh
+    - kd --delete --file kube/deployment.yml
+    - kd -f kube/pvc.yml \
+         -f kube/secret.yml \
+         -f kube/networkpolicy-notprod.yml \
+         -f kube/deployment.yml
 steps:
 - name: build
   pull: if-not-exists
@@ -101,7 +108,7 @@ steps:
   pull: if-not-exists
   image: *kd-image
   commands:
-    *deploy-to-k8s
+    *deploy-to-notprod-k8s
   environment:
     ENV: notprod
     ACL_CPU_LIMIT: 2.5
