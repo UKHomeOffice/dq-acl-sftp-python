@@ -15,8 +15,6 @@ spec:
 
   # DNS
   - to:
-    - ipBlock:
-        cidr: 10.10.0.10/32
     ports:
     - protocol: UDP
       port: 53
