@@ -1,0 +1,54 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dq-acl-data-ingest-egress
+
+spec:
+  podSelector:
+    matchLabels:
+      name: dq-acl-data-ingest
+
+  policyTypes:
+    - Egress
+
+  egress:
+
+  # DNS
+  - ports:
+      - protocol: UDP
+        port: 53
+      - protocol: TCP
+        port: 53
+
+  # RDS
+  - to:
+      - ipBlock:
+          cidr: ${RDS_CIDR}
+    ports:
+      - protocol: TCP
+        port: 5432
+
+  # ACL FTP Server
+  - to:
+      - ipBlock:
+          cidr: ${ACL_FTP_CIDR}
+    ports:
+      - protocol: TCP
+        port: 21
+
+  # ClamAV
+  - to:
+      - podSelector:
+          matchLabels:
+            name: dq-clamav
+    ports:
+      - protocol: TCP
+        port: 443
+
+  # HTTPS (S3 / Slack)
+  - to:
+      - ipBlock:
+          cidr: ${HTTPS_CIDR}
+    ports:
+      - protocol: TCP
+        port: 443

@@ -42,11 +42,17 @@ x-anchors:
 
   deploy-to-k8s: &deploy-to-k8s
     - source new_iam_secret.sh
+    - export RDS_CIDR=$${NOTPROD_RDS_CIDR}
+    - export ACL_FTP_CIDR=$${NOTPROD_ACL_FTP_CIDR}
+    - export HTTPS_CIDR=$${NOTPROD_HTTPS_CIDR}
     - kd --delete --file kube/deployment.yml
     - kd -f kube/pvc.yml -f kube/secret.yml -f kube/deployment.yml
   
   deploy-to-notprod-k8s: &deploy-to-notprod-k8s
     - source new_iam_secret.sh
+    - export RDS_CIDR=$${PROD_RDS_CIDR}
+    - export ACL_FTP_CIDR=$${PROD_ACL_FTP_CIDR}
+    - export HTTPS_CIDR=$${PROD_HTTPS_CIDR}
     - kd --delete --file kube/deployment.yml 
     - kd -f kube/pvc.yml -f kube/secret.yml -f kube/networkpolicy-notprod.yml -f kube/deployment.yml
 steps:
@@ -114,6 +120,12 @@ steps:
     ACL_RAM_LIMIT: 4Gi
     ACL_RAM_REQUEST: 3Gi
     INSECURE_SKIP_TLS_VERIFY: true
+    NOTPROD_RDS_CIDR:
+      from_secret: NOTPROD_RDS_CIDR
+    NOTPROD_ACL_FTP_CIDR:
+      from_secret: NOTPROD_ACL_FTP_CIDR
+    NOTPROD_HTTPS_CIDR:
+      from_secret: NOTPROD_HTTPS_CIDR
     KUBE_NAMESPACE: dq-apps-notprod
     ACL_LANDING_DIR:
       from_secret: NOTPROD_ACL_LANDING_DIR
@@ -182,6 +194,12 @@ steps:
     ACL_RAM_LIMIT: 4Gi
     ACL_RAM_REQUEST: 3Gi
     INSECURE_SKIP_TLS_VERIFY: true
+    PROD_RDS_CIDR:
+      from_secret: PROD_RDS_CIDR
+    PROD_ACL_FTP_CIDR:
+      from_secret: PROD_ACL_FTP_CIDR
+    PROD_HTTPS_CIDR:
+      from_secret: PROD_HTTPS_CIDR
     KUBE_NAMESPACE: dq-apps
     ACL_LANDING_DIR:
       from_secret: PROD_ACL_LANDING_DIR
